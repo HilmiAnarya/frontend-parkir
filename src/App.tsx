@@ -1,6 +1,13 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import KioskPage from './pages/KioskPages';
 import CheckoutPage from './pages/CheckoutPage';
+import LoginPage from './pages/LoginPage';
+import AdminLayout from './layout/AdminLayout';
+import DashboardPage from './pages/admin/DashboardPage';
+import AreaPage from './pages/admin/AreaPage';
+import TarifPage from './pages/admin/TarifPage';
+import LaporanPage from './pages/admin/LaporanPage';
+import LogPage from './pages/admin/LogPages';
 
 function App() {
   return (
@@ -34,8 +41,22 @@ function App() {
 
         <Route path="/kasir" element={<CheckoutPage />} />
 
+        {/* 👈 RUTE PORTAL LOGIN */}
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route path="/admin" element={<AdminLayout />}>
+          {/* Index route: jika URL /admin, maka render DashboardPage */}
+          <Route index element={<DashboardPage />} />
+          
+          {/* Dummy route untuk menu lain agar tidak error (akan kita buat nanti) */}
+          <Route path="area" element={<AreaPage />} />
+          <Route path="tarif" element={<TarifPage />} />
+          <Route path="laporan" element={<LaporanPage />} />
+          <Route path="logs" element={<LogPage />} />
+        </Route>
+
         {/* Default / Fallback */}
-        <Route path="*" element={<Navigate to="/kiosk/motor" />} />
+        <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     </Router>
   );
