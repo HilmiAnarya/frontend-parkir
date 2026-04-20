@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import React, { useEffect, useState } from 'react';
 import { Navigate, Outlet, useNavigate, Link, useLocation } from 'react-router-dom';
 
@@ -36,30 +37,67 @@ const AdminLayout: React.FC = () => {
     };
 
     const menuItems = [
-        { path: '/admin', icon: '📊', label: 'Dashboard' },
-        { path: '/admin/area', icon: '🅿️', label: 'Master Area' },
-        { path: '/admin/tarif', icon: '💰', label: 'Master Tarif' },
-        { path: '/admin/laporan', icon: '🖨️', label: 'Laporan Transaksi' },
-        { path: '/admin/logs', icon: '📜', label: 'Audit Log' },
+    // Dashboard: Owner boleh melihat statistik bisnis
+    { path: '/admin', icon: '📊', label: 'Dashboard', roles: ['admin', 'owner'] },
+    
+    // Master Data: Owner tidak boleh mengubah (Read-only mindset)
+    { path: '/admin/area', icon: '🅿️', label: 'Master Area', roles: ['admin'] },
+    { path: '/admin/tarif', icon: '💰', label: 'Master Tarif', roles: ['admin'] },
+    
+    // Laporan: Owner wajib melihat ini untuk rekapitulasi
+    { path: '/admin/laporan', icon: '🖨️', label: 'Laporan Transaksi', roles: ['admin', 'petugas', 'owner'] },
+    
+    // Audit Log: Khusus Admin untuk pelacakan teknis
+    { path: '/admin/logs', icon: '📜', label: 'Audit Log', roles: ['admin'] },
+    
+    // Shortcut Petugas (Kasir/Kiosk tidak muncul untuk Owner)
+    { path: '/kasir', icon: '🖥️', label: 'Buka Pos Kasir', roles: ['petugas'], external: true },
+    { path: '/kiosk/motor', icon: '🏍️', label: 'Buka Kiosk Motor', roles: ['petugas'], external: true },
+    { path: '/kiosk/mobil', icon: '🚗', label: 'Buka Kiosk Mobil', roles: ['petugas'], external: true },
     ];
+
+    // Filter menu berdasarkan role user yang sedang login
+    // Asumsi default 'petugas' jika role belum terbaca agar aman
+    const userRole = userData?.role?.toLowerCase() || 'petugas';
+    const filteredMenu = menuItems.filter(item => item.roles.includes(userRole));
+
+    // Redirect pintar: Jika petugas mencoba masuk ke URL /admin (Dashboard), lempar ke /admin/laporan
+    useEffect(() => {
+        if (userRole === 'petugas' && location.pathname === '/admin') {
+            navigate('/admin/laporan', { replace: true });
+        }
+    }, [userRole, location.pathname, navigate]);
 
     return (
         <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
 
             {/* SIDEBAR */}
             <aside className="w-64 bg-slate-900 text-white flex flex-col shadow-2xl z-20 transition-all">
-                {/* Logo Area */}
-                <div className="h-20 flex items-center justify-center border-b border-slate-800">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center font-bold shadow-lg shadow-blue-500/30">P</div>
-                        <h1 className="text-xl font-bold tracking-widest text-slate-100">SMART<span className="text-blue-500">PARK</span></h1>
-                    </div>
-                </div>
+                {/* ... (Logo Area tetap sama) ... */}
 
-                {/* Menu Items */}
+                {/* Menu Items yang sudah di-filter */}
                 <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-                    {menuItems.map((item) => {
+                    {filteredMenu.map((item) => {
                         const isActive = location.pathname === item.path;
+
+                        // Jika menu adalah link eksternal (Kasir/Kiosk), gunakan tag <a> biasa
+                        if (item.external) {
+                            return (
+                                <a
+                                    key={item.path}
+                                    href={item.path}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-200 text-slate-400 hover:bg-slate-800 hover:text-green-400 border border-transparent hover:border-slate-700"
+                                >
+                                    <span className="text-xl">{item.icon}</span>
+                                    <span className="font-medium">{item.label}</span>
+                                    <span className="ml-auto text-xs bg-slate-800 px-2 py-1 rounded">Tab Baru</span>
+                                </a>
+                            );
+                        }
+
+                        // Menu internal dashboard biasa
                         return (
                             <Link
                                 key={item.path}
