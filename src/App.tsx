@@ -8,6 +8,7 @@ import AreaPage from './pages/admin/AreaPage';
 import TarifPage from './pages/admin/TarifPage';
 import LaporanPage from './pages/admin/LaporanPage';
 import LogPage from './pages/admin/LogPages';
+import UserPage from './pages/admin/UserPage';
 
 function App() {
   return (
@@ -18,7 +19,7 @@ function App() {
           path="/kiosk/motor" 
           element={
             <KioskPage 
-              title="Kiosk Gerbang Motor" 
+              title="Gerbang Motor" 
               jenisKendaraan="motor" 
               idArea={1} 
               idUser={1} 
@@ -31,7 +32,7 @@ function App() {
           path="/kiosk/mobil" 
           element={
             <KioskPage 
-              title="Kiosk Gerbang Mobil VIP" 
+              title="Gerbang Mobil" 
               jenisKendaraan="mobil" 
               idArea={2} 
               idUser={1} 
@@ -53,6 +54,7 @@ function App() {
           <Route path="tarif" element={<TarifPage />} />
           <Route path="laporan" element={<LaporanPage />} />
           <Route path="logs" element={<LogPage />} />
+          <Route path="users" element={<UserPage />} />
         </Route>
 
         {/* Default / Fallback */}

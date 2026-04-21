@@ -40,12 +40,13 @@ const AdminLayout: React.FC = () => {
     // Dashboard: Owner boleh melihat statistik bisnis
     { path: '/admin', icon: '📊', label: 'Dashboard', roles: ['admin', 'owner'] },
     
+    { path: '/admin/users', icon: '👥', label: 'Manajemen User', roles: ['admin'] },
     // Master Data: Owner tidak boleh mengubah (Read-only mindset)
     { path: '/admin/area', icon: '🅿️', label: 'Master Area', roles: ['admin'] },
     { path: '/admin/tarif', icon: '💰', label: 'Master Tarif', roles: ['admin'] },
     
     // Laporan: Owner wajib melihat ini untuk rekapitulasi
-    { path: '/admin/laporan', icon: '🖨️', label: 'Laporan Transaksi', roles: ['admin', 'petugas', 'owner'] },
+    { path: '/admin/laporan', icon: '🖨️', label: 'Laporan Transaksi', roles: ['admin', 'owner'] },   
     
     // Audit Log: Khusus Admin untuk pelacakan teknis
     { path: '/admin/logs', icon: '📜', label: 'Audit Log', roles: ['admin'] },
